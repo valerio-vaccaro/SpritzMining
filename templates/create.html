@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpritzMining - Create Game</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #f7931a 0%, #ff9800 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .header-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #f8f9fa;
+        }
+        .header-card:hover {
+            border-color: #f7931a;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            border-radius: 25px;
+        }
+        .form-control:focus {
+            border-color: #f7931a;
+            box-shadow: 0 0 0 0.2rem rgba(247, 147, 26, 0.25);
+        }
+        code {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1><i class="bi bi-cpu"></i> SpritzMining</h1>
+            <h2><i class="bi bi-plus-circle"></i> Create New Mining Game</h2>
+        </div>
+
+        <div class="main-card">
+            <form method="POST" id="gameForm">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-pencil"></i> Game Title
+                    </label>
+                    <input type="text" name="title" class="form-control form-control-lg" required
+                           placeholder="Enter game title">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-clock"></i> Expiration Date & Time
+                    </label>
+                    <input type="datetime-local" name="expires_at" class="form-control form-control-lg" required>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle"></i> The game will automatically close after this date and time. Participants will not be able to submit nonces after expiration.
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-lock"></i> Game PIN (Required for participants)
+                    </label>
+                    <input type="text" name="game_pin" class="form-control form-control-lg" required
+                           placeholder="Enter a PIN (minimum 4 characters)"
+                           minlength="4">
+                    <small class="form-text text-muted mt-2">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Important:</strong> This PIN will be required for all participants to join the game. Save it securely - it will NOT be shown again after creation!
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-stop-circle"></i> Stop PIN (Required to stop game early)
+                    </label>
+                    <input type="text" name="stop_pin" class="form-control form-control-lg" required
+                           placeholder="Enter a PIN (minimum 4 characters)"
+                           minlength="4">
+                    <small class="form-text text-muted mt-2">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Important:</strong> This PIN allows you to stop the game before the expiration time. Save it securely - it will NOT be shown again after creation!
+                    </small>
+                </div>
+
+                <div class="header-card">
+                    <h4><i class="bi bi-code-square"></i> Bitcoin Block Header Template</h4>
+                    <p class="text-muted">Configure the fixed fields of the Bitcoin block header. Participants will submit nonces to complete the header.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Version (4 bytes, integer)</label>
+                        <input type="number" name="version" class="form-control" value="1" required>
+                        <small class="form-text text-muted">Block version number (typically 1)</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Previous Block Hash (32 bytes, hex)</label>
+                        <input type="text" name="prev_hash" class="form-control" 
+                               value="{{ random_prev_hash }}"
+                               pattern="[0-9a-fA-F]{64}" required>
+                        <small class="form-text text-muted">64 hex characters (32 bytes). Random value generated automatically.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Merkle Root (32 bytes, hex)</label>
+                        <input type="text" name="merkle_root" class="form-control"
+                               value="{{ random_merkle_root }}"
+                               pattern="[0-9a-fA-F]{64}" required>
+                        <small class="form-text text-muted">64 hex characters (32 bytes). Random value generated automatically.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Timestamp (4 bytes, Unix timestamp)</label>
+                        <input type="number" name="timestamp" class="form-control" 
+                               id="timestamp_input" required>
+                        <small class="form-text text-muted">Unix timestamp (seconds since epoch). Default: current time</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Difficulty Bits (4 bytes, integer)</label>
+                        <input type="number" name="difficulty_bits" class="form-control" value="486604799" required>
+                        <small class="form-text text-muted">Difficulty target in compact format. Default: <code>486604799</code> (represents difficulty 1)</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg">
+                    <i class="bi bi-check-circle"></i> Create Mining Game
+                </button>
+            </form>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, msg in messages %}
+                  <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} mt-3 alert-dismissible fade show" role="alert">
+                    <i class="bi bi-{{ 'exclamation-triangle' if category == 'danger' else 'check-circle' }}"></i> {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set minimum datetime to now and default timestamp
+        document.addEventListener('DOMContentLoaded', function() {
+            const expiresInput = document.querySelector('input[name="expires_at"]');
+            if (expiresInput) {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                expiresInput.min = `${year}-${month}-${day}T${hours}:${minutes}`;
+            }
+            
+            // Set default timestamp to current Unix timestamp
+            const timestampInput = document.getElementById('timestamp_input');
+            if (timestampInput) {
+                timestampInput.value = Math.floor(Date.now() / 1000);
+            }
+        });
+    </script>
+</body>
+</html>
